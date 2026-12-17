@@ -2,7 +2,7 @@
 
 I kept ending up with the same files saved in different folders, so I'm using this as a reason to learn some Python. It looks through a folder and tells you which files are exact copies, even if they have different names.
 
-It only reads files. It won't delete or move anything, so what you do with the copies is up to you.
+By default it only reads files. With `--delete`, it can remove extra copies, but it asks before every single one.
 
 ## Running it
 
@@ -22,6 +22,23 @@ Group 1 (2 files, 12 bytes each)
 Duplicate groups: 1
 Space you could free: 12 bytes
 ```
+
+## Deleting duplicates
+
+```bash
+python dupfinder.py path/to/folder --delete
+```
+
+For each group, the first file listed is kept. For every other copy you'll be asked:
+
+```text
+Keeping: test_folder/notes.txt
+Delete test_folder/old/notes-copy.txt? [y/N/q]
+```
+
+Only `y` deletes. Pressing Enter skips the file, and `q` quits. Right before deleting, it checks that both files still have the same contents and aren't the same file on disk.
+
+**Careful:** deleted files don't go to the Recycle Bin or Trash, so they can't easily be recovered. Try it on a test folder first.
 
 ## How it works
 
@@ -50,5 +67,8 @@ I'm building this one step at a time, and ticking things off as I get them worki
 - [ ] Group files by size and drop the sizes that only appear once
 - [ ] Hash the files that are left, reading big ones in chunks
 - [ ] Print the groups and how much space I could free
-- [ ] Write tests (same contents, same size but different, empty files, missing folder)
+- [ ] Add `--delete`, asking about one file at a time and always keeping one copy
+- [ ] Before deleting, check the contents still match and it isn't the same file
+- [ ] Write tests (same contents, same size but different, empty files, missing folder, answering no, always keeping one copy)
 - [ ] Clean up the code and run the tests again
+- [ ] 
