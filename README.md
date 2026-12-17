@@ -62,13 +62,13 @@ python -m unittest
 
 I'm building this one step at a time, and ticking things off as I get them working.
 
-- [ ] Read the folder path from the command line, and complain nicely if it doesn't exist
-- [ ] List every file, including the ones in subfolders
-- [ ] Group files by size and drop the sizes that only appear once
-- [ ] Hash the files that are left, reading big ones in chunks
-- [ ] Print the groups and how much space I could free
-- [ ] Add `--delete`, asking about one file at a time and always keeping one copy
-- [ ] Before deleting, check the contents still match and it isn't the same file
-- [ ] Write tests (same contents, same size but different, empty files, missing folder, answering no, always keeping one copy)
-- [ ] Clean up the code and run the tests again
+- [x] Read the folder path from the command line, and complain nicely if it doesn't exist
+- [x] List every file, including the ones in subfolders
+- [x] Group files by size and drop the sizes that only appear once
+- [x] Hash the files that are left, reading big ones in chunks
+- [x] Print the groups and how much space I could free
+- [x] Add `--delete`, asking about one file at a time and always keeping one copy
+- [x] Before deleting, check the contents still match and it isn't the same file
+- [x] Write tests (same contents, same size but different, empty files, missing folder, answering no, always keeping one copy)
+- [x] Clean up the code and run the tests again
 - [ ] 
