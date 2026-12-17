@@ -4,6 +4,7 @@ This program only reads files: it never deletes, moves or changes them.
 """
 
 import argparse
+import hashlib
 import os
 import sys
 from pathlib import Path
@@ -45,6 +46,42 @@ def group_by_size(files: list[Path]) -> dict[int, list[Path]]:
     return {size: paths for size, paths in by_size.items() if len(paths) >= 2}
 
 
+def sha256_file(path: Path) -> str | None:
+    """Return the SHA-256 hex digest of a file, or None if unreadable."""
+    digest = hashlib.sha256()
+    try:
+        with path.open("rb") as handle:
+            # Read in fixed-size chunks so big files use little memory.
+            while True:
+                chunk = handle.read(65536)
+                if not chunk:
+                    break
+                digest.update(chunk)
+    except OSError as error:
+        # Report the problem and let the caller skip this file.
+        print(f"Warning: cannot read {path}: {error}", file=sys.stderr)
+        return None
+    return digest.hexdigest()
+
+
+def group_by_hash(size_groups: dict[int, list[Path]]) -> list[tuple[int, str, list[Path]]]:
+    """Split each size group by SHA-256 hash and keep real duplicates."""
+    groups: list[tuple[int, str, list[Path]]] = []
+    for size, paths in size_groups.items():
+        by_hash: dict[str, list[Path]] = {}
+        for path in paths:
+            digest = sha256_file(path)
+            if digest is None:
+                continue  # unreadable file was already reported
+            by_hash.setdefault(digest, []).append(path)
+
+        # Files with the same hash have identical contents.
+        for digest, matching in by_hash.items():
+            if len(matching) >= 2:
+                groups.append((size, digest, matching))
+    return groups
+
+
 def parse_args() -> argparse.Namespace:
     """Read the folder path from the command line with argparse."""
     parser = argparse.ArgumentParser(
@@ -67,16 +104,17 @@ def main() -> int:
         print(f"Error: not a folder: {folder}", file=sys.stderr)
         return 1
 
-    groups = group_by_size(list_files(folder))
+    size_groups = group_by_size(list_files(folder))
+    duplicate_groups = group_by_hash(size_groups)
 
-    # Print each size group that has two or more files.
-    for size, paths in groups.items():
-        print(f"Size {size} bytes ({len(paths)} files):")
+    # Print each group of files whose contents are identical.
+    for size, digest, paths in duplicate_groups:
+        print(f"Hash {digest} ({len(paths)} files, {size} bytes each):")
         for path in paths:
             print(f"  {path}")
 
-    if not groups:
-        print("No files with matching sizes.")
+    if not duplicate_groups:
+        print("No duplicate files found.")
     return 0
 
 
