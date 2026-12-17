@@ -1,6 +1,7 @@
 """Find duplicate files by content.
 
-This program only reads files: it never deletes, moves or changes them.
+By default this program only reads files. With --delete it asks before
+removing extra copies and always keeps the first file in each group.
 """
 
 import argparse
@@ -90,12 +91,61 @@ def group_by_hash(
     return groups
 
 
+def delete_duplicates(groups: list[tuple[int, str, list[Path]]]) -> None:
+    """Ask about each extra copy and delete only ones the user confirms."""
+    for _size, _digest, paths in groups:
+        keep = paths[0]
+        print(f"Keeping: {keep}")
+
+        for path in paths[1:]:
+            try:
+                answer = input(f"Delete {path}? [y/N/q] ").strip()
+            except EOFError:
+                print()
+                return
+
+            if answer == "q":
+                return
+            if answer != "y":
+                continue  # Enter or any other answer skips this file
+
+            # Check they are not two names for the same file on disk.
+            try:
+                if os.path.samefile(keep, path):
+                    print(f"Skipping {path}: same file on disk as {keep}.")
+                    continue
+            except OSError as error:
+                print(f"Skipping {path}: cannot compare files ({error}).")
+                continue
+
+            # Re-read both files right before deleting to confirm they match.
+            keep_hash = sha256_file(keep)
+            copy_hash = sha256_file(path)
+            if keep_hash is None or copy_hash is None:
+                print(f"Skipping {path}: could not read both files to verify.")
+                continue
+            if keep_hash != copy_hash:
+                print(f"Skipping {path}: contents no longer match {keep}.")
+                continue
+
+            try:
+                path.unlink()
+                print(f"Deleted: {path}")
+            except OSError as error:
+                print(f"Could not delete {path}: {error}", file=sys.stderr)
+
+
 def parse_args() -> argparse.Namespace:
-    """Read the folder path from the command line with argparse."""
+    """Read the folder path and options from the command line."""
     parser = argparse.ArgumentParser(
         description="Find files with identical contents."
     )
     parser.add_argument("folder", type=Path, help="folder to scan")
+    parser.add_argument(
+        "--delete",
+        action="store_true",
+        help="ask before deleting extra copies (always keeps the first file)",
+    )
     return parser.parse_args()
 
 
@@ -117,6 +167,10 @@ def main() -> int:
 
     if not duplicate_groups:
         print("No duplicate files found.")
+        return 0
+
+    if args.delete:
+        delete_duplicates(duplicate_groups)
         return 0
 
     freed_space = 0
