@@ -107,14 +107,20 @@ def main() -> int:
     size_groups = group_by_size(list_files(folder))
     duplicate_groups = group_by_hash(size_groups)
 
-    # Print each group of files whose contents are identical.
-    for size, digest, paths in duplicate_groups:
-        print(f"Hash {digest} ({len(paths)} files, {size} bytes each):")
-        for path in paths:
-            print(f"  {path}")
-
     if not duplicate_groups:
         print("No duplicate files found.")
+        return 0
+
+    freed_space = 0
+    for number, (size, _digest, paths) in enumerate(duplicate_groups, start=1):
+        print(f"\nGroup {number} ({len(paths)} files, {size} bytes each)")
+        for path in paths:
+            print(f"  {path}")
+        # All copies but one could be removed to free this much space.
+        freed_space += (len(paths) - 1) * size
+
+    print(f"\nDuplicate groups: {len(duplicate_groups)}")
+    print(f"Space you could free: {freed_space} bytes")
     return 0
 
 

@@ -98,7 +98,7 @@ code in plain English, and stop until I say "next".
 **You learn:** hashing and error handling.
 
 ### Task 5: Print a clear report
-- [ ] Done
+- [x] Done
 
 **Prompt:** `Do Task 5: print the groups like the example in README.md. Freed space is (copies - 1) × file size per group. If there are none, say so.`
 
