@@ -9,6 +9,9 @@ import os
 import sys
 from pathlib import Path
 
+# Read files in 64 KB pieces while hashing so memory use stays small.
+CHUNK_SIZE = 65536
+
 
 def list_files(folder: Path) -> list[Path]:
     """Return every regular file in folder and its subfolders."""
@@ -16,7 +19,10 @@ def list_files(folder: Path) -> list[Path]:
 
     def report_error(error: OSError) -> None:
         # Report a folder we cannot open, then keep walking the rest.
-        print(f"Warning: cannot open folder: {error.filename}", file=sys.stderr)
+        print(
+            f"Warning: cannot open folder: {error.filename} ({error.strerror})",
+            file=sys.stderr,
+        )
 
     for root, dirs, names in os.walk(folder, onerror=report_error, followlinks=False):
         # Remove symlinked folders so we never leave the scanned folder.
@@ -37,7 +43,7 @@ def group_by_size(files: list[Path]) -> dict[int, list[Path]]:
         try:
             size = path.stat().st_size
         except OSError as error:
-            print(f"Warning: cannot read {path}: {error}", file=sys.stderr)
+            print(f"Warning: cannot get size for {path}: {error}", file=sys.stderr)
             continue
         # setdefault gives the existing list, or starts a new one.
         by_size.setdefault(size, []).append(path)
@@ -53,7 +59,7 @@ def sha256_file(path: Path) -> str | None:
         with path.open("rb") as handle:
             # Read in fixed-size chunks so big files use little memory.
             while True:
-                chunk = handle.read(65536)
+                chunk = handle.read(CHUNK_SIZE)
                 if not chunk:
                     break
                 digest.update(chunk)
@@ -64,7 +70,9 @@ def sha256_file(path: Path) -> str | None:
     return digest.hexdigest()
 
 
-def group_by_hash(size_groups: dict[int, list[Path]]) -> list[tuple[int, str, list[Path]]]:
+def group_by_hash(
+    size_groups: dict[int, list[Path]],
+) -> list[tuple[int, str, list[Path]]]:
     """Split each size group by SHA-256 hash and keep real duplicates."""
     groups: list[tuple[int, str, list[Path]]] = []
     for size, paths in size_groups.items():
@@ -92,7 +100,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
-    """Check the folder argument and return an exit code."""
+    """Check the folder, scan it, print duplicates, and return an exit code."""
     args = parse_args()
     folder = args.folder
 

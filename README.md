@@ -116,7 +116,7 @@ code in plain English, and stop until I say "next".
 **You learn:** testing.
 
 ### Task 7: Tidy up
-- [ ] Done
+- [x] Done
 
 **Prompt:** `Do Task 7: review the code for readability and bugs. List suggested changes and wait for my OK before editing.`
 
