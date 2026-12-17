@@ -62,7 +62,7 @@ code in plain English, and stop until I say "next".
 ## Tasks
 
 ### Task 1: Read the folder path
-- [ ] Done
+- [x] Done
 
 **Prompt:** `Do Task 1: create dupfinder.py that takes a folder path using argparse. Show a friendly error if the folder doesn't exist.`
 
@@ -71,7 +71,7 @@ code in plain English, and stop until I say "next".
 **You learn:** command-line arguments.
 
 ### Task 2: List all files
-- [ ] Done
+- [x] Done
 
 **Prompt:** `Do Task 2: print every file in the folder and its subfolders. Skip symbolic links. Report folders that can't be opened and continue.`
 
@@ -80,7 +80,7 @@ code in plain English, and stop until I say "next".
 **You learn:** paths and loops.
 
 ### Task 3: Group by size
-- [ ] Done
+- [x] Done
 
 **Prompt:** `Do Task 3: group files by size and keep only groups with two or more files.`
 
@@ -89,7 +89,7 @@ code in plain English, and stop until I say "next".
 **You learn:** dictionaries.
 
 ### Task 4: Fingerprint the files
-- [ ] Done
+- [x] Done
 
 **Prompt:** `Do Task 4: within each size group, group files by SHA-256 hash. Read in chunks. Report unreadable files and continue.`
 
