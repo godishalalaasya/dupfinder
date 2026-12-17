@@ -4,6 +4,24 @@ I kept ending up with the same files saved in different folders, so I'm using th
 
 By default it only reads files. With `--delete`, it can remove extra copies, but it asks before every single one.
 
+## Setting it up on another PC
+
+1. **Install Python 3.10 or newer** from https://www.python.org/downloads/. On Windows, tick **Add python.exe to PATH** in the installer.
+2. **Get the code** — either clone the repo:
+
+   ```bash
+   git clone https://github.com/godishalalaasya/dupfinder.git
+   cd dupfinder
+   ```
+
+   or download the ZIP from https://github.com/godishalalaasya/dupfinder, extract it, and open a terminal in that folder.
+3. **Check Python** with `python --version` (on macOS/Linux try `python3 --version` if `python` isn't found).
+4. **Run the tests** (optional) with `python -m unittest` — it should end with `OK`.
+5. **Scan a folder** with `python dupfinder.py path/to/folder` (put quotes around paths with spaces).
+6. **Delete extra copies** (optional) with `python dupfinder.py path/to/folder --delete` and answer `y`, `N`, or `q` at each prompt.
+
+If `python` opens the Microsoft Store on Windows, install Python from python.org with **Add python.exe to PATH** ticked, then reopen your terminal. On macOS/Linux, use `python3` anywhere these steps say `python`.
+
 ## Running it
 
 You need Python 3.10 or newer. There's nothing to install.
