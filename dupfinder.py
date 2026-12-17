@@ -29,6 +29,22 @@ def list_files(folder: Path) -> list[Path]:
     return files
 
 
+def group_by_size(files: list[Path]) -> dict[int, list[Path]]:
+    """Group files by size, keeping only sizes with two or more files."""
+    by_size: dict[int, list[Path]] = {}
+    for path in files:
+        try:
+            size = path.stat().st_size
+        except OSError as error:
+            print(f"Warning: cannot read {path}: {error}", file=sys.stderr)
+            continue
+        # setdefault gives the existing list, or starts a new one.
+        by_size.setdefault(size, []).append(path)
+
+    # Keep only groups that could contain duplicates.
+    return {size: paths for size, paths in by_size.items() if len(paths) >= 2}
+
+
 def parse_args() -> argparse.Namespace:
     """Read the folder path from the command line with argparse."""
     parser = argparse.ArgumentParser(
@@ -51,9 +67,16 @@ def main() -> int:
         print(f"Error: not a folder: {folder}", file=sys.stderr)
         return 1
 
-    # Print every file found, including files inside subfolders.
-    for path in list_files(folder):
-        print(path)
+    groups = group_by_size(list_files(folder))
+
+    # Print each size group that has two or more files.
+    for size, paths in groups.items():
+        print(f"Size {size} bytes ({len(paths)} files):")
+        for path in paths:
+            print(f"  {path}")
+
+    if not groups:
+        print("No files with matching sizes.")
     return 0
 
 
