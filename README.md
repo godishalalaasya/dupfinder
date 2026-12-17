@@ -107,7 +107,7 @@ code in plain English, and stop until I say "next".
 **You learn:** formatting output.
 
 ### Task 6: Add automatic checks
-- [ ] Done
+- [x] Done
 
 **Prompt:** `Do Task 6: write test_dupfinder.py with unittest and temporary folders. Test different names with same contents, same size with different contents, empty files, subfolders and a missing folder.`
 
