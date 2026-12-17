@@ -71,4 +71,3 @@ I'm building this one step at a time, and ticking things off as I get them worki
 - [x] Before deleting, check the contents still match and it isn't the same file
 - [x] Write tests (same contents, same size but different, empty files, missing folder, answering no, always keeping one copy)
 - [x] Clean up the code and run the tests again
-- [ ] 
