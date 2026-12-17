@@ -4,8 +4,29 @@ This program only reads files: it never deletes, moves or changes them.
 """
 
 import argparse
+import os
 import sys
 from pathlib import Path
+
+
+def list_files(folder: Path) -> list[Path]:
+    """Return every regular file in folder and its subfolders."""
+    files: list[Path] = []
+
+    def report_error(error: OSError) -> None:
+        # Report a folder we cannot open, then keep walking the rest.
+        print(f"Warning: cannot open folder: {error.filename}", file=sys.stderr)
+
+    for root, dirs, names in os.walk(folder, onerror=report_error, followlinks=False):
+        # Remove symlinked folders so we never leave the scanned folder.
+        dirs[:] = [d for d in dirs if not os.path.islink(os.path.join(root, d))]
+        for name in names:
+            path = Path(root) / name
+            # Skip symbolic links to files too; keep only real files.
+            if not path.is_symlink():
+                files.append(path)
+
+    return files
 
 
 def parse_args() -> argparse.Namespace:
@@ -30,7 +51,9 @@ def main() -> int:
         print(f"Error: not a folder: {folder}", file=sys.stderr)
         return 1
 
-    print(f"Scanning: {folder}")
+    # Print every file found, including files inside subfolders.
+    for path in list_files(folder):
+        print(path)
     return 0
 
 
